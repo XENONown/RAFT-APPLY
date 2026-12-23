@@ -3,135 +3,297 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>التقديم على الإدارة</title>
+<title>التقديم على إدارة RAFT SMP</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Cairo,sans-serif;background:#1f2a1c;color:#222;line-height:1.7}
-header{background:#5b8c3a;border-bottom:14px solid #79553a;color:#fff;text-align:center;padding:20px}
-h1{margin:0;font-weight:900;text-shadow:3px 3px 0 #2f4a1e}
-main{max-width:640px;margin:20px auto;padding:0 14px}
-.box{background:#d6d6d6;border:4px solid;border-color:#fff #555 #555 #fff;padding:18px;margin-bottom:16px}
-label{display:block;font-weight:700;margin-top:12px}
-input,textarea{width:100%;font:inherit;padding:8px;border:3px solid;border-color:#555 #fff #fff #555;background:#fff}
-button{font:inherit;font-weight:700;cursor:pointer;background:#8b8b8b;color:#fff;border:3px solid;border-color:#ddd #444 #444 #ddd;padding:6px 18px;margin:12px 0 0 6px}
-button.green{background:#3f7a28}button.red{background:#a33327}
-button:disabled{opacity:.6}
-p.ans{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
-#msg{color:#fff;text-align:center;font-weight:700}
-[hidden]{display:none}
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Cairo, sans-serif;
+    background: #1f2a1c;
+    color: #222;
+    line-height: 1.7;
+  }
+  header {
+    background: #5b8c3a;
+    border-bottom: 14px solid #79553a;
+    color: #fff;
+    text-align: center;
+    padding: 20px;
+  }
+  h1 {
+    margin: 0;
+    font-weight: 900;
+    text-shadow: 3px 3px 0 #2f4a1e;
+  }
+  main {
+    max-width: 640px;
+    margin: 20px auto;
+    padding: 0 14px;
+  }
+  .box {
+    background: #d6d6d6;
+    border: 4px solid;
+    border-color: #fff #555 #555 #fff;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  label {
+    display: block;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+  input, textarea {
+    width: 100%;
+    font: inherit;
+    padding: 8px;
+    border: 3px solid;
+    border-color: #555 #fff #fff #555;
+    background: #fff;
+  }
+  button {
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    background: #8b8b8b;
+    color: #fff;
+    border: 3px solid;
+    border-color: #ddd #444 #444 #ddd;
+    padding: 6px 18px;
+    margin: 12px 0 0 6px;
+  }
+  button.green { background: #3f7a28; }
+  button.red { background: #a33327; }
+  button:disabled { opacity: 0.6; }
+  p.ans {
+    margin: 0 0 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  #msg {
+    color: #fff;
+    text-align: center;
+    font-weight: 700;
+  }
+  [hidden] { display: none; }
 </style>
 </head>
 <body>
-<header><h1 id="title">التقديم على الإدارة</h1></header>
+<header>
+  <h1 id="title">التقديم على الإدارة</h1>
+</header>
 <main>
-  <p id="msg" role="status">جاري التحميل…</p>
+  <p id="msg" role="status">جاري التحميل...</p>
+
   <section id="apply" class="box" hidden>
     <div id="fields"></div>
     <button class="green" id="send">إرسال التقديم</button>
     <button id="toAdmin">دخول الإدارة</button>
   </section>
+
   <section id="login" class="box" hidden>
-    <label for="u">الإيميل</label><input id="u" type="email">
-    <label for="p">كلمة السر</label><input id="p" type="password">
+    <label for="u">الإيميل</label>
+    <input id="u" type="email">
+    <label for="p">كلمة السر</label>
+    <input id="p" type="password">
     <button class="green" id="enter">دخول</button>
     <button id="back">رجوع</button>
   </section>
+
   <section id="admin" hidden>
     <button id="refresh">تحديث</button>
     <button id="out">خروج</button>
     <div id="list"></div>
   </section>
 </main>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-// ====== عدّل هنا ======
-const SUPABASE_URL = 'PUT_PROJECT_URL';
-const SUPABASE_KEY = 'PUT_PUBLISHABLE_KEY'; // لا تحط المفتاح السري (secret) هنا أبداً
-const SERVER_NAME = 'سيرفري';
+const supabaseUrl = 'PUT_PROJECT_URL';
+const supabaseKey = 'PUT_PUBLISHABLE_KEY';
+const serverName = 'RAFT SMP';
+
 const questions = [
-  'اسمك في ماينكرافت','يوزرك في الديسكورد','كم عمرك؟','كم ساعة تقدر تتواجد يومياً؟',
-  'هل سبق كنت إداري؟ وين؟','ليش تبي تنضم للإدارة؟','لاعب يستخدم هاك، وش تسوي؟',
-  'لاعبين يتسابون في الشات، كيف تتصرف؟','صديقك خالف القوانين، وش تسوي؟',
+  'اسمك في ماينكرافت',
+  'يوزرك في الديسكورد',
+  'كم عمرك؟',
+  'كم ساعة تقدر تتواجد يومياً؟',
+  'هل سبق كنت إداري؟ وين؟',
+  'ليش تبي تنضم للإدارة؟',
+  'لاعب يستخدم هاك، وش تسوي؟',
+  'لاعبين يتسابون في الشات، كيف تتصرف؟',
+  'صديقك خالف القوانين، وش تسوي؟',
   'إداري زميلك يستغل صلاحياته، وش تسوي؟'
 ];
-// ======================
-const $ = id => document.getElementById(id);
-const say = t => $('msg').textContent = t;
-function el(tag, text, cls) {
-  const e = document.createElement(tag);
-  if (text) e.textContent = text;
-  if (cls) e.className = cls;
-  return e;
-}
-function show(id) {
-  ['apply','login','admin'].forEach(s => $(s).hidden = s !== id);
-  say('');
-}
-$('title').textContent = 'التقديم على إدارة ' + SERVER_NAME;
-questions.forEach((q, i) => {
-  const l = el('label', q), f = el(i < 4 ? 'input' : 'textarea');
-  f.id = 'q' + i; l.htmlFor = f.id; f.maxLength = 1000;
-  $('fields').append(l, f);
-});
-let db;
-try {
-  db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  show('apply');
-} catch (e) {
-  say('الموقع ما اتربط بقاعدة البيانات: تأكد من الرابط والمفتاح');
+
+const getEl = (id) => document.getElementById(id);
+const setMsg = (text) => { getEl('msg').textContent = text; };
+
+function make(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
 }
 
-$('send').onclick = async () => {
-  const answers = questions.map((q, i) => $('q' + i).value.trim());
-  if (answers.some(a => !a)) return say('جاوب على كل الأسئلة');
-  $('send').disabled = true; say('لحظة…');
-  const { error } = await db.from('applications').insert({ answers });
-  $('send').disabled = false;
-  if (error) return say(error.code === '23505' ? 'عندك تقديم قيد المراجعة' : 'ما انرسل التقديم: ' + error.message);
-  $('apply').hidden = true;
-  say('وصلنا تقديمك، بنتواصل معك على الديسكورد');
+function showSection(name) {
+  getEl('apply').hidden = name !== 'apply';
+  getEl('login').hidden = name !== 'login';
+  getEl('admin').hidden = name !== 'admin';
+  setMsg('');
+}
+
+getEl('title').textContent = 'التقديم على إدارة ' + serverName;
+
+const fieldsBox = getEl('fields');
+questions.forEach((q, idx) => {
+  const label = make('label', q);
+  const input = make(idx < 4 ? 'input' : 'textarea');
+  input.id = 'q' + idx;
+  input.maxLength = 1000;
+  label.htmlFor = input.id;
+  fieldsBox.append(label, input);
+});
+
+let client;
+try {
+  client = supabase.createClient(supabaseUrl, supabaseKey);
+  showSection('apply');
+} catch (err) {
+  setMsg('تأكد من رابط ومفتاح قاعدة البيانات');
+}
+
+getEl('send').onclick = async () => {
+  const answers = [];
+  for (let i = 0; i < questions.length; i++) {
+    const val = getEl('q' + i).value.trim();
+    if (!val) {
+      setMsg('جاوب على كل الأسئلة أول');
+      return;
+    }
+    answers.push(val);
+  }
+
+  const sendBtn = getEl('send');
+  sendBtn.disabled = true;
+  setMsg('جاري الإرسال...');
+
+  const { error } = await client.from('applications').insert({ answers });
+  sendBtn.disabled = false;
+
+  if (error) {
+    if (error.code === '23505') {
+      setMsg('عندك تقديم قيد المراجعة بالفعل');
+    } else {
+      setMsg('صار خطأ: ' + error.message);
+    }
+    return;
+  }
+
+  getEl('apply').hidden = true;
+  setMsg('وصلنا تقديمك، بنتواصل معك على الديسكورد');
 };
 
-async function load() {
-  say('لحظة…');
-  const { data, error } = await db.from('applications').select('*').order('created_at', { ascending: false });
-  if (error) return say('ما قدرنا نجيب التقديمات: ' + error.message);
-  show('admin');
-  $('list').replaceChildren();
-  if (!data.length) $('list').append(el('div', 'ما فيه تقديمات', 'box'));
-  data.forEach(a => {
-    const card = el('div', '', 'box');
-    card.append(el('h3', a.answers[0] + ' - ' + a.status), el('small', new Date(a.created_at).toLocaleString('ar')));
-    questions.forEach((q, i) => card.append(el('label', q), el('p', a.answers[i], 'ans')));
-    [['قبول','مقبول','green'],['رفض','مرفوض','red']].forEach(([t, status, c]) => {
-      const b = el('button', t, c);
-      b.onclick = async () => {
-        b.disabled = true;
-        const { error } = await db.from('applications').update({ status }).eq('id', a.id);
-        if (error) { b.disabled = false; return say('ما انحفظ: ' + error.message); }
-        load();
-      };
-      card.append(b);
+async function loadApps() {
+  setMsg('جاري التحميل...');
+  const { data, error } = await client
+    .from('applications')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    setMsg('ما قدرنا نجيب التقديمات: ' + error.message);
+    return;
+  }
+
+  showSection('admin');
+  const list = getEl('list');
+  list.replaceChildren();
+
+  if (!data.length) {
+    list.append(make('div', 'ما فيه تقديمات حالياً', 'box'));
+    return;
+  }
+
+  data.forEach((app) => {
+    const card = make('div', '', 'box');
+    card.append(
+      make('h3', app.answers[0] + ' - ' + app.status),
+      make('small', new Date(app.created_at).toLocaleString('ar'))
+    );
+
+    questions.forEach((q, i) => {
+      card.append(make('label', q), make('p', app.answers[i], 'ans'));
     });
-    $('list').append(card);
+
+    const acceptBtn = make('button', 'قبول', 'green');
+    acceptBtn.onclick = async () => {
+      acceptBtn.disabled = true;
+      const { error } = await client
+        .from('applications')
+        .update({ status: 'مقبول' })
+        .eq('id', app.id);
+      if (error) {
+        acceptBtn.disabled = false;
+        setMsg('ما انحفظ: ' + error.message);
+        return;
+      }
+      loadApps();
+    };
+
+    const rejectBtn = make('button', 'رفض', 'red');
+    rejectBtn.onclick = async () => {
+      rejectBtn.disabled = true;
+      const { error } = await client
+        .from('applications')
+        .update({ status: 'مرفوض' })
+        .eq('id', app.id);
+      if (error) {
+        rejectBtn.disabled = false;
+        setMsg('ما انحفظ: ' + error.message);
+        return;
+      }
+      loadApps();
+    };
+
+    card.append(acceptBtn, rejectBtn);
+    list.append(card);
   });
 }
-async function openAdmin() {
-  const { data } = await db.auth.getSession();
-  data.session ? load() : show('login');
-}
-$('toAdmin').onclick = openAdmin;
-$('back').onclick = () => show('apply');
-$('enter').onclick = async () => {
-  say('لحظة…');
-  const { error } = await db.auth.signInWithPassword({ email: $('u').value.trim(), password: $('p').value });
-  if (error) return say('الإيميل أو كلمة السر غلط');
-  $('p').value = '';
-  load();
+
+getEl('toAdmin').onclick = async () => {
+  const { data } = await client.auth.getSession();
+  if (data.session) {
+    loadApps();
+  } else {
+    showSection('login');
+  }
 };
-$('refresh').onclick = load;
-$('out').onclick = async () => { await db.auth.signOut(); $('list').replaceChildren(); show('apply'); };
+
+getEl('back').onclick = () => showSection('apply');
+
+getEl('enter').onclick = async () => {
+  setMsg('جاري الدخول...');
+  const email = getEl('u').value.trim();
+  const password = getEl('p').value;
+  const { error } = await client.auth.signInWithPassword({ email, password });
+
+  if (error) {
+    setMsg('الإيميل أو كلمة السر غلط');
+    return;
+  }
+
+  getEl('p').value = '';
+  loadApps();
+};
+
+getEl('refresh').onclick = loadApps;
+
+getEl('out').onclick = async () => {
+  await client.auth.signOut();
+  getEl('list').replaceChildren();
+  showSection('apply');
+};
 </script>
 </body>
 </html>
